@@ -31,6 +31,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kauan.folgaplus.ui.theme.FolgaPlusTheme
+import com.kauan.folgaplus.data.PreferenciasTema
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 
 private val AzulMarinho = Color(0xFF001543)
 private val AzulPrincipal = Color(0xFF0868F5)
@@ -38,20 +45,44 @@ private val Verde = Color(0xFF20B486)
 private val CinzaTexto = Color(0xFF8491A3)
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+
         setContent {
-            FolgaPlusTheme {
-                TelaLogin()
+            val preferencias = remember {
+                PreferenciasTema(applicationContext)
+            }
+
+            val temaEscuro by preferencias.temaEscuro.collectAsState(
+                initial = false
+            )
+
+            val escopo = rememberCoroutineScope()
+
+            FolgaPlusTheme(darkTheme = temaEscuro) {
+                TelaLogin(
+                    temaEscuro = temaEscuro,
+                    aoAlterarTema = { novoTema ->
+                        escopo.launch {
+                            preferencias.salvarTema(novoTema)
+                        }
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-fun TelaLogin() {
+fun TelaLogin(
+    temaEscuro: Boolean,
+    aoAlterarTema: (Boolean) -> Unit
+) {
 
     var usuario by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
@@ -62,11 +93,19 @@ fun TelaLogin() {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF061C4A),
-                        AzulMarinho,
-                        Color(0xFF00245F)
-                    )
+                    colors = if (temaEscuro) {
+                        listOf(
+                            Color(0xFF080F1B),
+                            Color(0xFF0D1625),
+                            Color(0xFF14243A)
+                        )
+                    } else {
+                        listOf(
+                            Color(0xFF061C4A),
+                            AzulMarinho,
+                            Color(0xFF00245F)
+                        )
+                    }
                 )
             )
             .statusBarsPadding()
@@ -80,6 +119,28 @@ fun TelaLogin() {
                 .padding(horizontal = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                IconButton(
+                    onClick = {
+                        aoAlterarTema(!temaEscuro)
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (temaEscuro) {
+                            Icons.Default.LightMode
+                        } else {
+                            Icons.Default.DarkMode
+                        },
+                        contentDescription = "Alternar tema",
+                        tint = Color.White,
+                        modifier = Modifier.size(27.dp)
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(45.dp))
 
@@ -106,15 +167,19 @@ fun TelaLogin() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Color.White,
-                        RoundedCornerShape(28.dp)
+                        color = if (temaEscuro) {
+                            Color(0xFF172438)
+                        } else {
+                            Color.White
+                        },
+                        shape = RoundedCornerShape(28.dp)
                     )
                     .padding(24.dp)
             ) {
 
                 Text(
                     text = "Bem-vindo!",
-                    color = AzulMarinho,
+                    color = if (temaEscuro) Color(0xFFF3F5F9) else AzulMarinho,
                     fontSize = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -123,7 +188,7 @@ fun TelaLogin() {
 
                 Text(
                     text = "Entre com seus dados para continuar.",
-                    color = CinzaTexto,
+                    color = if (temaEscuro) Color(0xFFB0BDCE) else CinzaTexto,
                     fontSize = 15.sp
                 )
 
@@ -131,7 +196,7 @@ fun TelaLogin() {
 
                 Text(
                     text = "Usuário ou e-mail",
-                    color = AzulMarinho,
+                    color = if (temaEscuro) Color(0xFFF3F5F9) else AzulMarinho,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -153,6 +218,17 @@ fun TelaLogin() {
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
+                        unfocusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
+                        focusedBorderColor = AzulPrincipal,
+                        unfocusedBorderColor = if (temaEscuro) Color(0xFF52647A) else Color(0xFFD5DCE5),
+                        focusedLeadingIconColor = AzulPrincipal,
+                        unfocusedLeadingIconColor = CinzaTexto,
+                        focusedPlaceholderColor = CinzaTexto,
+                        unfocusedPlaceholderColor = CinzaTexto,
+                        cursorColor = AzulPrincipal
+                    ),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email
                     )
@@ -162,7 +238,7 @@ fun TelaLogin() {
 
                 Text(
                     text = "Senha",
-                    color = AzulMarinho,
+                    color = if (temaEscuro) Color(0xFFF3F5F9) else AzulMarinho,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 )
@@ -205,7 +281,20 @@ fun TelaLogin() {
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password
                     ),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
+                    unfocusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
+                    focusedBorderColor = AzulPrincipal,
+                    unfocusedBorderColor = if (temaEscuro) Color(0xFF52647A) else Color(0xFFD5DCE5),
+                    focusedLeadingIconColor = AzulPrincipal,
+                    unfocusedLeadingIconColor = CinzaTexto,
+                    focusedTrailingIconColor = AzulPrincipal,
+                    unfocusedTrailingIconColor = CinzaTexto,
+                    focusedPlaceholderColor = CinzaTexto,
+                    unfocusedPlaceholderColor = CinzaTexto,
+                    cursorColor = AzulPrincipal
+                )
                 )
 
                 Spacer(modifier = Modifier.height(30.dp))
@@ -235,7 +324,11 @@ fun TelaLogin() {
 
             Text(
                 text = "FOLGA+   •   GESTÃO DE ESCALAS",
-                color = Color.White.copy(alpha = 0.75f),
+                color = if (temaEscuro) {
+                    Color(0xFFB0BDCE)
+                } else {
+                    Color.White.copy(alpha = 0.75f)
+                },
                 fontSize = 12.sp,
                 letterSpacing = 2.sp,
                 textAlign = TextAlign.Center
