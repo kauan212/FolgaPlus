@@ -1,5 +1,7 @@
 package com.kauan.folgaplus
 
+import androidx.navigation.compose.rememberNavController
+import com.kauan.folgaplus.navigation.NavGraph
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -38,6 +40,8 @@ import androidx.compose.runtime.remember
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
+import com.kauan.folgaplus.navigation.Rotas
+import kotlinx.coroutines.flow.first
 
 private val AzulMarinho = Color(0xFF001543)
 private val AzulPrincipal = Color(0xFF0868F5)
@@ -65,11 +69,36 @@ class MainActivity : ComponentActivity() {
             val escopo = rememberCoroutineScope()
 
             FolgaPlusTheme(darkTheme = temaEscuro) {
-                TelaLogin(
+
+                val navController = rememberNavController()
+
+                NavGraph(
+                    navController = navController,
                     temaEscuro = temaEscuro,
                     aoAlterarTema = { novoTema ->
                         escopo.launch {
                             preferencias.salvarTema(novoTema)
+                        }
+                    },
+                    aoEntrar = {
+                        escopo.launch {
+                            val container = (application as FolgaPlusApplication).container
+
+                            val empresas = container.empresaRepository
+                                .listarTodas()
+                                .first()
+
+                            val destino = if (empresas.isEmpty()) {
+                                Rotas.CONFIGURACAO_INICIAL
+                            } else {
+                                Rotas.INICIO
+                            }
+
+                            navController.navigate(destino) {
+                                popUpTo(Rotas.LOGIN) {
+                                    inclusive = true
+                                }
+                            }
                         }
                     }
                 )
@@ -81,7 +110,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun TelaLogin(
     temaEscuro: Boolean,
-    aoAlterarTema: (Boolean) -> Unit
+    aoAlterarTema: (Boolean) -> Unit,
+    aoEntrar: () -> Unit
 ) {
 
     var usuario by remember { mutableStateOf("") }
@@ -300,9 +330,7 @@ fun TelaLogin(
                 Spacer(modifier = Modifier.height(30.dp))
 
                 Button(
-                    onClick = {
-                        // Autenticação será implementada posteriormente.
-                    },
+                    onClick = aoEntrar,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(58.dp),
