@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.kauan.folgaplus.TelaLogin
 import com.kauan.folgaplus.ui.screens.TelaConfiguracaoInicial
+import com.kauan.folgaplus.ui.screens.TelaInicio
 
 @Composable
 fun NavGraph(
@@ -40,7 +41,7 @@ fun NavGraph(
         }
 
         composable(Rotas.INICIO) {
-            TelaEmConstrucao("Início")
+            TelaInicio()
         }
 
         composable(Rotas.EMPRESAS) {
