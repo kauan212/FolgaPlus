@@ -4,42 +4,37 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kauan.folgaplus.ui.theme.FolgaPlusTheme
 
-private val AzulMarinho = Color(0xFF14243A)
-private val AzulPrincipal = Color(0xFF3478F6)
+private val AzulMarinho = Color(0xFF001543)
+private val AzulPrincipal = Color(0xFF0868F5)
 private val Verde = Color(0xFF20B486)
-private val FundoClaro = Color(0xFFF3F5F9)
 private val CinzaTexto = Color(0xFF8491A3)
 
 class MainActivity : ComponentActivity() {
@@ -60,67 +55,59 @@ fun TelaLogin() {
 
     var usuario by remember { mutableStateOf("") }
     var senha by remember { mutableStateOf("") }
+    var mostrarSenha by remember { mutableStateOf(false) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = FundoClaro
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF061C4A),
+                        AzulMarinho,
+                        Color(0xFF00245F)
+                    )
+                )
+            )
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(45.dp))
 
-            // Identidade visual
+            // Logotipo oficial
 
-            Box(
+            Image(
+                painter = painterResource(
+                    id = R.drawable.folga_plus_logo
+                ),
+                contentDescription = "Folga+",
                 modifier = Modifier
-                    .background(
-                        color = AzulMarinho,
-                        shape = RoundedCornerShape(24.dp)
-                    )
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "F+",
-                    color = Color.White,
-                    fontSize = 42.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Text(
-                text = "Folga+",
-                color = AzulMarinho,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold
+                    .fillMaxWidth()
+                    .height(230.dp),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
             )
 
-            Text(
-                text = "Gestão inteligente de escalas",
-                color = CinzaTexto,
-                fontSize = 14.sp
-            )
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Spacer(modifier = Modifier.height(42.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Formulário
+            // Cartão de login
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        color = Color.White,
-                        shape = RoundedCornerShape(24.dp)
+                        Color.White,
+                        RoundedCornerShape(28.dp)
                     )
                     .padding(24.dp)
             ) {
@@ -128,7 +115,7 @@ fun TelaLogin() {
                 Text(
                     text = "Bem-vindo!",
                     color = AzulMarinho,
-                    fontSize = 23.sp,
+                    fontSize = 27.sp,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -137,19 +124,19 @@ fun TelaLogin() {
                 Text(
                     text = "Entre com seus dados para continuar.",
                     color = CinzaTexto,
-                    fontSize = 13.sp
+                    fontSize = 15.sp
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(30.dp))
 
                 Text(
                     text = "Usuário ou e-mail",
                     color = AzulMarinho,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedTextField(
                     value = usuario,
@@ -158,20 +145,29 @@ fun TelaLogin() {
                     placeholder = {
                         Text("Digite seu usuário")
                     },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = null
+                        )
+                    },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email
+                    )
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Text(
                     text = "Senha",
                     color = AzulMarinho,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 OutlinedTextField(
                     value = senha,
@@ -180,15 +176,39 @@ fun TelaLogin() {
                     placeholder = {
                         Text("Digite sua senha")
                     },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Lock,
+                            contentDescription = null
+                        )
+                    },
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                mostrarSenha = !mostrarSenha
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (mostrarSenha)
+                                    Icons.Default.Visibility
+                                else
+                                    Icons.Default.VisibilityOff,
+                                contentDescription = "Mostrar ou ocultar senha"
+                            )
+                        }
+                    },
                     singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (mostrarSenha)
+                        VisualTransformation.None
+                    else
+                        PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp)
                 )
 
-                Spacer(modifier = Modifier.height(26.dp))
+                Spacer(modifier = Modifier.height(30.dp))
 
                 Button(
                     onClick = {
@@ -196,30 +216,32 @@ fun TelaLogin() {
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(12.dp),
+                        .height(58.dp),
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AzulPrincipal
                     )
                 ) {
                     Text(
                         text = "Entrar",
-                        fontSize = 16.sp,
+                        color = Color.White,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(45.dp))
 
             Text(
-                text = "FOLGA+  •  GESTÃO DE ESCALAS",
-                color = CinzaTexto,
-                fontSize = 11.sp,
-                letterSpacing = 1.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 20.dp)
+                text = "FOLGA+   •   GESTÃO DE ESCALAS",
+                color = Color.White.copy(alpha = 0.75f),
+                fontSize = 12.sp,
+                letterSpacing = 2.sp,
+                textAlign = TextAlign.Center
             )
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
