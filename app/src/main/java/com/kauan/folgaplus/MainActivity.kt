@@ -1,8 +1,7 @@
 package com.kauan.folgaplus
 
-import androidx.navigation.compose.rememberNavController
-import com.kauan.folgaplus.navigation.NavGraph
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
@@ -32,16 +33,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kauan.folgaplus.ui.theme.FolgaPlusTheme
+import androidx.navigation.compose.rememberNavController
 import com.kauan.folgaplus.data.PreferenciasTema
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
+import com.kauan.folgaplus.navigation.NavGraph
 import com.kauan.folgaplus.navigation.Rotas
+import com.kauan.folgaplus.ui.theme.FolgaPlusTheme
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private val AzulMarinho = Color(0xFF001543)
 private val AzulPrincipal = Color(0xFF0868F5)
@@ -52,6 +50,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
 
         window.statusBarColor = android.graphics.Color.TRANSPARENT
@@ -75,29 +74,76 @@ class MainActivity : ComponentActivity() {
                 NavGraph(
                     navController = navController,
                     temaEscuro = temaEscuro,
+
                     aoAlterarTema = { novoTema ->
                         escopo.launch {
                             preferencias.salvarTema(novoTema)
                         }
                     },
+
                     aoEntrar = {
                         escopo.launch {
-                            val container = (application as FolgaPlusApplication).container
+                            try {
+                                val container =
+                                    (application as FolgaPlusApplication).container
 
-                            val empresas = container.empresaRepository
-                                .listarTodas()
-                                .first()
+                                val empresas = container.empresaRepository
+                                    .listarTodas()
+                                    .first()
 
-                            val destino = if (empresas.isEmpty()) {
-                                Rotas.CONFIGURACAO_INICIAL
-                            } else {
-                                Rotas.INICIO
-                            }
-
-                            navController.navigate(destino) {
-                                popUpTo(Rotas.LOGIN) {
-                                    inclusive = true
+                                val destino = if (empresas.isEmpty()) {
+                                    Rotas.CONFIGURACAO_INICIAL
+                                } else {
+                                    Rotas.INICIO
                                 }
+
+                                navController.navigate(destino) {
+                                    popUpTo(Rotas.LOGIN) {
+                                        inclusive = true
+                                    }
+                                }
+
+                            } catch (e: Exception) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Não foi possível verificar os dados.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    },
+
+                    aoSalvarConfiguracao = {
+                            nomeEmpresa,
+                            cnpj,
+                            nomeLoja,
+                            nomeSetor ->
+
+                        escopo.launch {
+                            try {
+                                val container =
+                                    (application as FolgaPlusApplication).container
+
+                                container.configuracaoInicialRepository
+                                    .salvarConfiguracao(
+                                        nomeEmpresa = nomeEmpresa,
+                                        cnpj = cnpj,
+                                        nomeLoja = nomeLoja,
+                                        nomeSetor = nomeSetor
+                                    )
+
+                                navController.navigate(Rotas.INICIO) {
+                                    popUpTo(Rotas.CONFIGURACAO_INICIAL) {
+                                        inclusive = true
+                                    }
+                                }
+
+                            } catch (e: Exception) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "Não foi possível salvar a configuração.",
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         }
                     }
@@ -175,7 +221,6 @@ fun TelaLogin(
             Spacer(modifier = Modifier.height(45.dp))
 
             // Logotipo oficial
-
             Image(
                 painter = painterResource(
                     id = R.drawable.folga_plus_logo
@@ -188,11 +233,9 @@ fun TelaLogin(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-
             Spacer(modifier = Modifier.height(20.dp))
 
             // Cartão de login
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -295,36 +338,38 @@ fun TelaLogin(
                             }
                         ) {
                             Icon(
-                                imageVector = if (mostrarSenha)
+                                imageVector = if (mostrarSenha) {
                                     Icons.Default.Visibility
-                                else
-                                    Icons.Default.VisibilityOff,
+                                } else {
+                                    Icons.Default.VisibilityOff
+                                },
                                 contentDescription = "Mostrar ou ocultar senha"
                             )
                         }
                     },
                     singleLine = true,
-                    visualTransformation = if (mostrarSenha)
+                    visualTransformation = if (mostrarSenha) {
                         VisualTransformation.None
-                    else
-                        PasswordVisualTransformation(),
+                    } else {
+                        PasswordVisualTransformation()
+                    },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Password
                     ),
                     shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
-                    unfocusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
-                    focusedBorderColor = AzulPrincipal,
-                    unfocusedBorderColor = if (temaEscuro) Color(0xFF52647A) else Color(0xFFD5DCE5),
-                    focusedLeadingIconColor = AzulPrincipal,
-                    unfocusedLeadingIconColor = CinzaTexto,
-                    focusedTrailingIconColor = AzulPrincipal,
-                    unfocusedTrailingIconColor = CinzaTexto,
-                    focusedPlaceholderColor = CinzaTexto,
-                    unfocusedPlaceholderColor = CinzaTexto,
-                    cursorColor = AzulPrincipal
-                )
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
+                        unfocusedTextColor = if (temaEscuro) Color.White else AzulMarinho,
+                        focusedBorderColor = AzulPrincipal,
+                        unfocusedBorderColor = if (temaEscuro) Color(0xFF52647A) else Color(0xFFD5DCE5),
+                        focusedLeadingIconColor = AzulPrincipal,
+                        unfocusedLeadingIconColor = CinzaTexto,
+                        focusedTrailingIconColor = AzulPrincipal,
+                        unfocusedTrailingIconColor = CinzaTexto,
+                        focusedPlaceholderColor = CinzaTexto,
+                        unfocusedPlaceholderColor = CinzaTexto,
+                        cursorColor = AzulPrincipal
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(30.dp))

@@ -6,6 +6,7 @@ import com.kauan.folgaplus.data.repository.EmpresaRepository
 import com.kauan.folgaplus.data.repository.FuncionarioRepository
 import com.kauan.folgaplus.data.repository.LojaRepository
 import com.kauan.folgaplus.data.repository.SetorRepository
+import com.kauan.folgaplus.data.repository.ConfiguracaoInicialRepository
 
 class AppContainer(context: Context) {
 
@@ -18,4 +19,8 @@ class AppContainer(context: Context) {
     val setorRepository = SetorRepository(database.setorDao())
 
     val funcionarioRepository = FuncionarioRepository(database.funcionarioDao())
+
+    val configuracaoInicialRepository =
+        ConfiguracaoInicialRepository(database)
+
 }

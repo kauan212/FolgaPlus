@@ -10,13 +10,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.kauan.folgaplus.TelaLogin
+import com.kauan.folgaplus.ui.screens.TelaConfiguracaoInicial
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     temaEscuro: Boolean,
     aoAlterarTema: (Boolean) -> Unit,
-    aoEntrar: () -> Unit
+    aoEntrar: () -> Unit,
+    aoSalvarConfiguracao: (String, String, String, String) -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -32,7 +34,9 @@ fun NavGraph(
         }
 
         composable(Rotas.CONFIGURACAO_INICIAL) {
-            TelaEmConstrucao("Configuração inicial")
+            TelaConfiguracaoInicial(
+                onContinuar = aoSalvarConfiguracao
+            )
         }
 
         composable(Rotas.INICIO) {
