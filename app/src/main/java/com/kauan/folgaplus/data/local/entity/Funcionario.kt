@@ -32,6 +32,10 @@ data class Funcionario(
 
     val horarioSaida: String? = null,
 
+    val grupoEscala: Int? = null,
+    val folgaFixa: String? = null,
+    val preferenciaFolgaExtra: String? = null,
+
     val ativo: Boolean = true,
 
     val criadoEm: Long = System.currentTimeMillis()

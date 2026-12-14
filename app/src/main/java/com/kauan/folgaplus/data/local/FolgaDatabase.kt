@@ -18,7 +18,7 @@ import com.kauan.folgaplus.data.local.entity.Setor
         Setor::class,
         Funcionario::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class FolgaDatabase : RoomDatabase() {

@@ -16,7 +16,9 @@ object DatabaseProvider {
                 context.applicationContext,
                 FolgaDatabase::class.java,
                 "folga_plus_database"
-            ).build()
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
 
             INSTANCE = instance
 
