@@ -65,6 +65,24 @@ fun TelaEdicaoFuncionario(
 
     var nome by remember { mutableStateOf("") }
     var cargo by remember { mutableStateOf("") }
+    var grupoEscala by remember { mutableStateOf<Int?>(null) }
+    var folgaFixa by remember { mutableStateOf("") }
+    var preferenciaFolgaExtra by remember { mutableStateOf("") }
+
+    var menuGrupoAberto by remember { mutableStateOf(false) }
+    var menuFolgaFixaAberto by remember { mutableStateOf(false) }
+    var menuFolgaExtraAberto by remember { mutableStateOf(false) }
+
+    val diasSemana = listOf(
+        "Segunda-feira",
+        "Terça-feira",
+        "Quarta-feira",
+        "Quinta-feira",
+        "Sexta-feira",
+        "Sábado",
+        "Domingo"
+    )
+
     var horarioEntrada by remember {
         mutableStateOf(TextFieldValue(""))
     }
@@ -87,6 +105,11 @@ fun TelaEdicaoFuncionario(
             if (funcionario != null) {
                 nome = funcionario.nome
                 cargo = funcionario.cargo.orEmpty()
+
+                grupoEscala = funcionario.grupoEscala
+                folgaFixa = funcionario.folgaFixa.orEmpty()
+                preferenciaFolgaExtra =
+                    funcionario.preferenciaFolgaExtra.orEmpty()
 
                 horarioEntrada = TextFieldValue(
                     funcionario.horarioEntrada.orEmpty()
@@ -253,6 +276,144 @@ fun TelaEdicaoFuncionario(
                     )
                 }
 
+                Text(
+                    text = "Configuração da escala 5x2",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+// Grupo de escala
+                ExposedDropdownMenuBox(
+                    expanded = menuGrupoAberto,
+                    onExpandedChange = {
+                        menuGrupoAberto = !menuGrupoAberto
+                    }
+                ) {
+                    OutlinedTextField(
+                        value = grupoEscala?.let { "Grupo $it" } ?: "",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Grupo de escala") },
+                        placeholder = { Text("Selecione o grupo") },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = menuGrupoAberto
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(),
+                        shape = RoundedCornerShape(14.dp)
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = menuGrupoAberto,
+                        onDismissRequest = {
+                            menuGrupoAberto = false
+                        }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Grupo 1") },
+                            onClick = {
+                                grupoEscala = 1
+                                menuGrupoAberto = false
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = { Text("Grupo 2") },
+                            onClick = {
+                                grupoEscala = 2
+                                menuGrupoAberto = false
+                            }
+                        )
+                    }
+                }
+
+// Folga fixa
+                ExposedDropdownMenuBox(
+                    expanded = menuFolgaFixaAberto,
+                    onExpandedChange = {
+                        menuFolgaFixaAberto = !menuFolgaFixaAberto
+                    }
+                ) {
+                    OutlinedTextField(
+                        value = folgaFixa,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Folga fixa") },
+                        placeholder = { Text("Selecione o dia") },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = menuFolgaFixaAberto
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(),
+                        shape = RoundedCornerShape(14.dp)
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = menuFolgaFixaAberto,
+                        onDismissRequest = {
+                            menuFolgaFixaAberto = false
+                        }
+                    ) {
+                        diasSemana.forEach { dia ->
+                            DropdownMenuItem(
+                                text = { Text(dia) },
+                                onClick = {
+                                    folgaFixa = dia
+                                    menuFolgaFixaAberto = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+// Preferência de folga extra
+                ExposedDropdownMenuBox(
+                    expanded = menuFolgaExtraAberto,
+                    onExpandedChange = {
+                        menuFolgaExtraAberto = !menuFolgaExtraAberto
+                    }
+                ) {
+                    OutlinedTextField(
+                        value = preferenciaFolgaExtra,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Preferência de folga extra") },
+                        placeholder = { Text("Selecione o dia") },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = menuFolgaExtraAberto
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(),
+                        shape = RoundedCornerShape(14.dp)
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = menuFolgaExtraAberto,
+                        onDismissRequest = {
+                            menuFolgaExtraAberto = false
+                        }
+                    ) {
+                        diasSemana.forEach { dia ->
+                            DropdownMenuItem(
+                                text = { Text(dia) },
+                                onClick = {
+                                    preferenciaFolgaExtra = dia
+                                    menuFolgaExtraAberto = false
+                                }
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.weight(1f))
 
                 Button(
@@ -277,7 +438,11 @@ fun TelaEdicaoFuncionario(
                                         .ifBlank { null },
                                     horarioSaida = horarioSaida.text
                                         .trim()
-                                        .ifBlank { null }
+                                        .ifBlank { null },
+                                    grupoEscala = grupoEscala,
+                                    folgaFixa = folgaFixa.ifBlank { null },
+                                    preferenciaFolgaExtra =
+                                        preferenciaFolgaExtra.ifBlank { null }
                                 )
 
                                 application.container
