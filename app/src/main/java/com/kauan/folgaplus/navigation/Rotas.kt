@@ -5,9 +5,25 @@ object Rotas {
     const val LOGIN = "login"
     const val CONFIGURACAO_INICIAL = "configuracao_inicial"
     const val INICIO = "inicio"
+
     const val EMPRESAS = "empresas"
     const val LOJAS = "lojas"
     const val SETORES = "setores"
     const val FUNCIONARIOS = "funcionarios"
+
+    const val LOJAS_POR_EMPRESA = "lojas/{empresaId}"
+    const val SETORES_POR_LOJA = "setores/{lojaId}"
+    const val FUNCIONARIOS_POR_SETOR = "funcionarios/{setorId}"
+
     const val ESCALAS = "escalas"
+
+    const val CADASTRO_FUNCIONARIO = "funcionario/novo/{setorId}"
+
+    fun cadastroFuncionario(setorId: Int) = "funcionario/novo/$setorId"
+
+    fun lojasPorEmpresa(empresaId: Int) = "lojas/$empresaId"
+
+    fun setoresPorLoja(lojaId: Int) = "setores/$lojaId"
+
+    fun funcionariosPorSetor(setorId: Int) = "funcionarios/$setorId"
 }

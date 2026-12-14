@@ -9,13 +9,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import com.kauan.folgaplus.FolgaPlusApplication
 
 private val AzulFolga = Color(0xFF3478F6)
 private val AzulMarinhoFolga = Color(0xFF14243A)
@@ -23,7 +25,39 @@ private val VerdeFolga = Color(0xFF20B486)
 private val CinzaFolga = Color(0xFF8491A3)
 
 @Composable
-fun TelaInicio() {
+fun TelaInicio(
+    aoAbrirFuncionarios: () -> Unit
+) {
+
+    val context = LocalContext.current
+    val application = context.applicationContext as FolgaPlusApplication
+    val container = application.container
+
+    val empresasFlow = remember {
+        container.empresaRepository.listarTodas()
+    }
+
+    val lojasFlow = remember {
+        container.lojaRepository.listarTodas()
+    }
+
+    val setoresFlow = remember {
+        container.setorRepository.listarTodos()
+    }
+
+    val funcionariosFlow = remember {
+        container.funcionarioRepository.listarTodos()
+    }
+
+    val empresas by empresasFlow.collectAsState(initial = emptyList())
+    val lojas by lojasFlow.collectAsState(initial = emptyList())
+    val setores by setoresFlow.collectAsState(initial = emptyList())
+    val funcionarios by funcionariosFlow.collectAsState(initial = emptyList())
+
+    val totalEmpresas = empresas.count { it.ativa }
+    val totalLojas = lojas.count { it.ativa }
+    val totalSetores = setores.count { it.ativo }
+    val totalFuncionarios = funcionarios.count { it.ativo }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -82,8 +116,7 @@ fun TelaInicio() {
                     Text(
                         text = "Olá!",
                         fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onBackground
-                            .copy(alpha = 0.65f)
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
                     )
 
                     Text(
@@ -94,9 +127,7 @@ fun TelaInicio() {
                     )
                 }
 
-                IconButton(
-                    onClick = {}
-                ) {
+                IconButton(onClick = {}) {
                     Icon(
                         imageVector = Icons.Default.Settings,
                         contentDescription = "Configurações",
@@ -108,7 +139,7 @@ fun TelaInicio() {
 
             Spacer(modifier = Modifier.height(26.dp))
 
-            // Cartão de resumo
+            // Visão geral com dados reais
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
@@ -120,7 +151,7 @@ fun TelaInicio() {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(22.dp)
+                        .padding(18.dp)
                 ) {
 
                     Text(
@@ -140,20 +171,26 @@ fun TelaInicio() {
 
                         ResumoItem(
                             icone = Icons.Default.Groups,
-                            quantidade = "0",
+                            quantidade = totalFuncionarios.toString(),
                             descricao = "Funcionários"
                         )
 
                         ResumoItem(
-                            icone = Icons.Default.CalendarMonth,
-                            quantidade = "0",
-                            descricao = "Escalas"
+                            icone = Icons.Default.Business,
+                            quantidade = totalEmpresas.toString(),
+                            descricao = "Empresas"
                         )
 
                         ResumoItem(
-                            icone = Icons.Default.Business,
-                            quantidade = "1",
-                            descricao = "Empresa"
+                            icone = Icons.Default.Store,
+                            quantidade = totalLojas.toString(),
+                            descricao = "Lojas"
+                        )
+
+                        ResumoItem(
+                            icone = Icons.Default.Category,
+                            quantidade = totalSetores.toString(),
+                            descricao = "Setores"
                         )
                     }
                 }
@@ -184,7 +221,8 @@ fun TelaInicio() {
                         icone = Icons.Default.Groups,
                         titulo = "Funcionários",
                         descricao = "Gerenciar equipe",
-                        cor = AzulFolga
+                        cor = AzulFolga,
+                        aoClicar = aoAbrirFuncionarios
                     )
 
                     AtalhoCard(
@@ -329,21 +367,21 @@ private fun ResumoItem(
             imageVector = icone,
             contentDescription = null,
             tint = VerdeFolga,
-            modifier = Modifier.size(25.dp)
+            modifier = Modifier.size(23.dp)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
             text = quantidade,
-            fontSize = 23.sp,
+            fontSize = 21.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
         )
 
         Text(
             text = descricao,
-            fontSize = 11.sp,
+            fontSize = 10.sp,
             color = Color.White.copy(alpha = 0.75f)
         )
     }
@@ -355,12 +393,13 @@ private fun AtalhoCard(
     icone: androidx.compose.ui.graphics.vector.ImageVector,
     titulo: String,
     descricao: String,
-    cor: Color
+    cor: Color,
+    aoClicar: () -> Unit = {}
 ) {
     Card(
         modifier = modifier
             .height(125.dp)
-            .clickable { },
+            .clickable { aoClicar() },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface

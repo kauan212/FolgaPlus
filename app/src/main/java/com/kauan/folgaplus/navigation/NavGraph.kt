@@ -12,6 +12,13 @@ import androidx.navigation.compose.composable
 import com.kauan.folgaplus.TelaLogin
 import com.kauan.folgaplus.ui.screens.TelaConfiguracaoInicial
 import com.kauan.folgaplus.ui.screens.TelaInicio
+import com.kauan.folgaplus.ui.screens.TelaSelecaoEmpresa
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.kauan.folgaplus.ui.screens.TelaSelecaoLoja
+import com.kauan.folgaplus.ui.screens.TelaSelecaoSetor
+import com.kauan.folgaplus.ui.screens.TelaFuncionarios
+import com.kauan.folgaplus.ui.screens.TelaCadastroFuncionario
 
 @Composable
 fun NavGraph(
@@ -23,7 +30,11 @@ fun NavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Rotas.LOGIN
+        startDestination = Rotas.LOGIN,
+        enterTransition = { androidx.compose.animation.EnterTransition.None },
+        exitTransition = { androidx.compose.animation.ExitTransition.None },
+        popEnterTransition = { androidx.compose.animation.EnterTransition.None },
+        popExitTransition = { androidx.compose.animation.ExitTransition.None }
     ) {
 
         composable(Rotas.LOGIN) {
@@ -41,23 +52,118 @@ fun NavGraph(
         }
 
         composable(Rotas.INICIO) {
-            TelaInicio()
+            TelaInicio(
+                aoAbrirFuncionarios = {
+                    navController.navigate(Rotas.EMPRESAS)
+                }
+            )
         }
 
         composable(Rotas.EMPRESAS) {
-            TelaEmConstrucao("Empresas")
+            TelaSelecaoEmpresa(
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoSelecionarEmpresa = { empresaId ->
+                    navController.navigate(
+                        Rotas.lojasPorEmpresa(empresaId)
+                    )
+                }
+            )
         }
 
-        composable(Rotas.LOJAS) {
-            TelaEmConstrucao("Lojas")
+        composable(
+            route = Rotas.LOJAS_POR_EMPRESA,
+            arguments = listOf(
+                navArgument("empresaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+
+            val empresaId = entrada.arguments?.getInt("empresaId") ?: 0
+
+            TelaSelecaoLoja(
+                empresaId = empresaId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoSelecionarLoja = { lojaId ->
+                    navController.navigate(
+                        Rotas.setoresPorLoja(lojaId)
+                    )
+                }
+            )
         }
 
-        composable(Rotas.SETORES) {
-            TelaEmConstrucao("Setores")
+        composable(
+            route = Rotas.SETORES_POR_LOJA,
+            arguments = listOf(
+                navArgument("lojaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+
+            val lojaId = entrada.arguments?.getInt("lojaId") ?: 0
+
+            TelaSelecaoSetor(
+                lojaId = lojaId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoSelecionarSetor = { setorId ->
+                    navController.navigate(
+                        Rotas.funcionariosPorSetor(setorId)
+                    )
+                }
+            )
         }
 
-        composable(Rotas.FUNCIONARIOS) {
-            TelaEmConstrucao("Funcionários")
+        composable(
+            route = Rotas.FUNCIONARIOS_POR_SETOR,
+            arguments = listOf(
+                navArgument("setorId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+
+            val setorId = entrada.arguments?.getInt("setorId") ?: 0
+
+            TelaFuncionarios(
+                setorId = setorId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoCadastrar = {
+                    navController.navigate(
+                        Rotas.cadastroFuncionario(setorId)
+                    )
+                }
+            )
+        }
+
+        composable(
+            route = Rotas.CADASTRO_FUNCIONARIO,
+            arguments = listOf(
+                navArgument("setorId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+
+            val setorId = entrada.arguments?.getInt("setorId") ?: 0
+
+            TelaCadastroFuncionario(
+                setorId = setorId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoSalvar = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         composable(Rotas.ESCALAS) {
