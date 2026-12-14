@@ -2,6 +2,11 @@ package com.kauan.folgaplus.navigation
 
 object Rotas {
 
+    const val EDICAO_FUNCIONARIO = "funcionario/editar/{funcionarioId}"
+
+    fun edicaoFuncionario(funcionarioId: Int) =
+        "funcionario/editar/$funcionarioId"
+
     const val LOGIN = "login"
     const val CONFIGURACAO_INICIAL = "configuracao_inicial"
     const val INICIO = "inicio"

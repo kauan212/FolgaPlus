@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 fun TelaFuncionarios(
     setorId: Int,
     aoVoltar: () -> Unit,
-    aoCadastrar: () -> Unit
+    aoCadastrar: () -> Unit,
+    aoEditar: (Int) -> Unit
 ) {
     val context = LocalContext.current
     val application = context.applicationContext as FolgaPlusApplication
@@ -263,6 +264,18 @@ fun TelaFuncionarios(
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold
                                     )
+
+                                    IconButton(
+                                        onClick = {
+                                            aoEditar(funcionario.id)
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = "Editar funcionário",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
 
                                     TextButton(
                                         onClick = {

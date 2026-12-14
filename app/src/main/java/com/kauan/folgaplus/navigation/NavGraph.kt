@@ -19,6 +19,7 @@ import com.kauan.folgaplus.ui.screens.TelaSelecaoLoja
 import com.kauan.folgaplus.ui.screens.TelaSelecaoSetor
 import com.kauan.folgaplus.ui.screens.TelaFuncionarios
 import com.kauan.folgaplus.ui.screens.TelaCadastroFuncionario
+import com.kauan.folgaplus.ui.screens.TelaEdicaoFuncionario
 
 @Composable
 fun NavGraph(
@@ -140,6 +141,11 @@ fun NavGraph(
                     navController.navigate(
                         Rotas.cadastroFuncionario(setorId)
                     )
+                },
+                aoEditar = { funcionarioId ->
+                    navController.navigate(
+                        Rotas.edicaoFuncionario(funcionarioId)
+                    )
                 }
             )
         }
@@ -157,6 +163,29 @@ fun NavGraph(
 
             TelaCadastroFuncionario(
                 setorId = setorId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoSalvar = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = Rotas.EDICAO_FUNCIONARIO,
+            arguments = listOf(
+                navArgument("funcionarioId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+
+            val funcionarioId =
+                entrada.arguments?.getInt("funcionarioId") ?: 0
+
+            TelaEdicaoFuncionario(
+                funcionarioId = funcionarioId,
                 aoVoltar = {
                     navController.popBackStack()
                 },
