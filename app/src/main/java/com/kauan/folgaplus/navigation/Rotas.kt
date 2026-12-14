@@ -2,6 +2,10 @@ package com.kauan.folgaplus.navigation
 
 object Rotas {
 
+    const val GRUPOS_ESCALA = "grupos_escala/{setorId}"
+
+    fun gruposEscala(setorId: Int) = "grupos_escala/$setorId"
+
     const val EDICAO_FUNCIONARIO = "funcionario/editar/{funcionarioId}"
 
     fun edicaoFuncionario(funcionarioId: Int) =

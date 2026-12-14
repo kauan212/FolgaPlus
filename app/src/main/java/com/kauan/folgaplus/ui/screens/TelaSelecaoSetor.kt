@@ -17,13 +17,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kauan.folgaplus.FolgaPlusApplication
+import androidx.compose.material.icons.filled.Groups
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaSelecaoSetor(
     lojaId: Int,
     aoVoltar: () -> Unit,
-    aoSelecionarSetor: (Int) -> Unit
+    aoSelecionarSetor: (Int) -> Unit,
+    aoOrganizarGrupos: (Int) -> Unit
 ) {
     val context = LocalContext.current
     val application = context.applicationContext as FolgaPlusApplication
@@ -140,11 +142,7 @@ fun TelaSelecaoSetor(
                     items(setoresAtivos) { setor ->
 
                         Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    aoSelecionarSetor(setor.id)
-                                },
+                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surface
@@ -153,35 +151,66 @@ fun TelaSelecaoSetor(
                                 defaultElevation = 2.dp
                             )
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(18.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .padding(16.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Category,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(30.dp)
-                                )
 
-                                Spacer(modifier = Modifier.width(14.dp))
-
-                                Text(
-                                    text = setor.nome,
-                                    modifier = Modifier.weight(1f),
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-
-                                Icon(
-                                    imageVector = Icons.Default.ChevronRight,
-                                    contentDescription = "Selecionar",
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(
-                                        alpha = 0.6f
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            aoSelecionarSetor(setor.id)
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Category,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(30.dp)
                                     )
-                                )
+
+                                    Spacer(modifier = Modifier.width(14.dp))
+
+                                    Text(
+                                        text = setor.nome,
+                                        modifier = Modifier.weight(1f),
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+
+                                    Icon(
+                                        imageVector = Icons.Default.ChevronRight,
+                                        contentDescription = "Visualizar funcionários",
+                                        tint = MaterialTheme.colorScheme.onSurface.copy(
+                                            alpha = 0.6f
+                                        )
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                HorizontalDivider()
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                OutlinedButton(
+                                    onClick = {
+                                        aoOrganizarGrupos(setor.id)
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Groups,
+                                        contentDescription = null
+                                    )
+
+                                    Spacer(modifier = Modifier.width(8.dp))
+
+                                    Text("Organizar grupos 5x2")
+                                }
                             }
                         }
                     }

@@ -6,20 +6,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+
 import com.kauan.folgaplus.TelaLogin
 import com.kauan.folgaplus.ui.screens.TelaConfiguracaoInicial
 import com.kauan.folgaplus.ui.screens.TelaInicio
 import com.kauan.folgaplus.ui.screens.TelaSelecaoEmpresa
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import com.kauan.folgaplus.ui.screens.TelaSelecaoLoja
 import com.kauan.folgaplus.ui.screens.TelaSelecaoSetor
 import com.kauan.folgaplus.ui.screens.TelaFuncionarios
 import com.kauan.folgaplus.ui.screens.TelaCadastroFuncionario
 import com.kauan.folgaplus.ui.screens.TelaEdicaoFuncionario
+import com.kauan.folgaplus.ui.screens.TelaGruposEscala
 
 @Composable
 fun NavGraph(
@@ -32,12 +34,21 @@ fun NavGraph(
     NavHost(
         navController = navController,
         startDestination = Rotas.LOGIN,
-        enterTransition = { androidx.compose.animation.EnterTransition.None },
-        exitTransition = { androidx.compose.animation.ExitTransition.None },
-        popEnterTransition = { androidx.compose.animation.EnterTransition.None },
-        popExitTransition = { androidx.compose.animation.ExitTransition.None }
+        enterTransition = {
+            androidx.compose.animation.EnterTransition.None
+        },
+        exitTransition = {
+            androidx.compose.animation.ExitTransition.None
+        },
+        popEnterTransition = {
+            androidx.compose.animation.EnterTransition.None
+        },
+        popExitTransition = {
+            androidx.compose.animation.ExitTransition.None
+        }
     ) {
 
+        // LOGIN
         composable(Rotas.LOGIN) {
             TelaLogin(
                 temaEscuro = temaEscuro,
@@ -46,12 +57,14 @@ fun NavGraph(
             )
         }
 
+        // CONFIGURAÇÃO INICIAL
         composable(Rotas.CONFIGURACAO_INICIAL) {
             TelaConfiguracaoInicial(
                 onContinuar = aoSalvarConfiguracao
             )
         }
 
+        // INÍCIO
         composable(Rotas.INICIO) {
             TelaInicio(
                 aoAbrirFuncionarios = {
@@ -60,6 +73,7 @@ fun NavGraph(
             )
         }
 
+        // EMPRESAS
         composable(Rotas.EMPRESAS) {
             TelaSelecaoEmpresa(
                 aoVoltar = {
@@ -73,6 +87,7 @@ fun NavGraph(
             )
         }
 
+        // LOJAS POR EMPRESA
         composable(
             route = Rotas.LOJAS_POR_EMPRESA,
             arguments = listOf(
@@ -82,7 +97,8 @@ fun NavGraph(
             )
         ) { entrada ->
 
-            val empresaId = entrada.arguments?.getInt("empresaId") ?: 0
+            val empresaId =
+                entrada.arguments?.getInt("empresaId") ?: 0
 
             TelaSelecaoLoja(
                 empresaId = empresaId,
@@ -97,6 +113,7 @@ fun NavGraph(
             )
         }
 
+        // SETORES POR LOJA
         composable(
             route = Rotas.SETORES_POR_LOJA,
             arguments = listOf(
@@ -106,7 +123,8 @@ fun NavGraph(
             )
         ) { entrada ->
 
-            val lojaId = entrada.arguments?.getInt("lojaId") ?: 0
+            val lojaId =
+                entrada.arguments?.getInt("lojaId") ?: 0
 
             TelaSelecaoSetor(
                 lojaId = lojaId,
@@ -117,10 +135,16 @@ fun NavGraph(
                     navController.navigate(
                         Rotas.funcionariosPorSetor(setorId)
                     )
+                },
+                aoOrganizarGrupos = { setorId ->
+                    navController.navigate(
+                        Rotas.gruposEscala(setorId)
+                    )
                 }
             )
         }
 
+        // FUNCIONÁRIOS POR SETOR
         composable(
             route = Rotas.FUNCIONARIOS_POR_SETOR,
             arguments = listOf(
@@ -130,7 +154,8 @@ fun NavGraph(
             )
         ) { entrada ->
 
-            val setorId = entrada.arguments?.getInt("setorId") ?: 0
+            val setorId =
+                entrada.arguments?.getInt("setorId") ?: 0
 
             TelaFuncionarios(
                 setorId = setorId,
@@ -150,6 +175,7 @@ fun NavGraph(
             )
         }
 
+        // CADASTRO DE FUNCIONÁRIO
         composable(
             route = Rotas.CADASTRO_FUNCIONARIO,
             arguments = listOf(
@@ -159,7 +185,8 @@ fun NavGraph(
             )
         ) { entrada ->
 
-            val setorId = entrada.arguments?.getInt("setorId") ?: 0
+            val setorId =
+                entrada.arguments?.getInt("setorId") ?: 0
 
             TelaCadastroFuncionario(
                 setorId = setorId,
@@ -172,6 +199,7 @@ fun NavGraph(
             )
         }
 
+        // EDIÇÃO DE FUNCIONÁRIO
         composable(
             route = Rotas.EDICAO_FUNCIONARIO,
             arguments = listOf(
@@ -195,6 +223,28 @@ fun NavGraph(
             )
         }
 
+        // ORGANIZAÇÃO DOS GRUPOS 5X2
+        composable(
+            route = Rotas.GRUPOS_ESCALA,
+            arguments = listOf(
+                navArgument("setorId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { entrada ->
+
+            val setorId =
+                entrada.arguments?.getInt("setorId") ?: 0
+
+            TelaGruposEscala(
+                setorId = setorId,
+                aoVoltar = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // ESCALAS
         composable(Rotas.ESCALAS) {
             TelaEmConstrucao("Escalas")
         }
