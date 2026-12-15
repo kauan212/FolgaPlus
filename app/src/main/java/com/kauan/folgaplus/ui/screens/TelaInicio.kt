@@ -26,7 +26,8 @@ private val CinzaFolga = Color(0xFF8491A3)
 
 @Composable
 fun TelaInicio(
-    aoAbrirFuncionarios: () -> Unit
+    aoAbrirFuncionarios: () -> Unit,
+    aoAbrirEscalas: () -> Unit
 ) {
 
     val context = LocalContext.current
@@ -76,9 +77,12 @@ fun TelaInicio(
 
                 NavigationBarItem(
                     selected = false,
-                    onClick = {},
+                    onClick = aoAbrirEscalas,
                     icon = {
-                        Icon(Icons.Default.CalendarMonth, contentDescription = "Escalas")
+                        Icon(
+                            Icons.Default.CalendarMonth,
+                            contentDescription = "Escalas"
+                        )
                     },
                     label = { Text("Escalas") }
                 )
@@ -230,7 +234,8 @@ fun TelaInicio(
                         icone = Icons.Default.CalendarMonth,
                         titulo = "Escalas",
                         descricao = "Criar e consultar",
-                        cor = VerdeFolga
+                        cor = VerdeFolga,
+                        aoClicar = aoAbrirEscalas
                     )
                 }
 
@@ -280,7 +285,7 @@ fun TelaInicio(
                     color = MaterialTheme.colorScheme.onBackground
                 )
 
-                TextButton(onClick = {}) {
+                TextButton(onClick = aoAbrirEscalas) {
                     Text(
                         text = "Ver todas",
                         color = AzulFolga
@@ -332,7 +337,7 @@ fun TelaInicio(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Button(
-                        onClick = {},
+                        onClick = aoAbrirEscalas,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AzulFolga
                         ),

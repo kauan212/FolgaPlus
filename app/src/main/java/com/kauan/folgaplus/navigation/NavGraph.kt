@@ -22,6 +22,7 @@ import com.kauan.folgaplus.ui.screens.TelaFuncionarios
 import com.kauan.folgaplus.ui.screens.TelaCadastroFuncionario
 import com.kauan.folgaplus.ui.screens.TelaEdicaoFuncionario
 import com.kauan.folgaplus.ui.screens.TelaGruposEscala
+import com.kauan.folgaplus.ui.screens.TelaEscalas
 
 @Composable
 fun NavGraph(
@@ -69,6 +70,9 @@ fun NavGraph(
             TelaInicio(
                 aoAbrirFuncionarios = {
                     navController.navigate(Rotas.EMPRESAS)
+                },
+                aoAbrirEscalas = {
+                    navController.navigate(Rotas.ESCALAS)
                 }
             )
         }
@@ -246,7 +250,11 @@ fun NavGraph(
 
         // ESCALAS
         composable(Rotas.ESCALAS) {
-            TelaEmConstrucao("Escalas")
+            TelaEscalas(
+                aoCriarEscala = {
+                    // Próxima etapa: iniciar criação da escala
+                }
+            )
         }
     }
 }
