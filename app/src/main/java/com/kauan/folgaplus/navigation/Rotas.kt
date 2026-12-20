@@ -37,6 +37,11 @@ object Rotas {
 
     const val ESCALAS = "escalas"
 
+    const val CONFIGURACAO_ESCALA = "configuracao_escala/{setorId}"
+
+    fun configuracaoEscala(setorId: Int) =
+        "configuracao_escala/$setorId"
+
     const val CADASTRO_FUNCIONARIO = "funcionario/novo/{setorId}"
 
     fun cadastroFuncionario(setorId: Int) = "funcionario/novo/$setorId"

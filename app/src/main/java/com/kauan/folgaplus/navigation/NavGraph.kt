@@ -6,8 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavType
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
@@ -26,6 +26,7 @@ import com.kauan.folgaplus.ui.screens.TelaEscalas
 import com.kauan.folgaplus.ui.screens.TelaEmpresaEscala
 import com.kauan.folgaplus.ui.screens.TelaLojaEscala
 import com.kauan.folgaplus.ui.screens.TelaSetorEscala
+import com.kauan.folgaplus.ui.screens.TelaConfiguracaoEscala
 
 @Composable
 fun NavGraph(
@@ -35,6 +36,7 @@ fun NavGraph(
     aoEntrar: () -> Unit,
     aoSalvarConfiguracao: (String, String, String, String) -> Unit
 ) {
+
     NavHost(
         navController = navController,
         startDestination = Rotas.LOGIN,
@@ -274,6 +276,7 @@ fun NavGraph(
             )
         }
 
+        // SELEÇÃO DE LOJA PARA NOVA ESCALA
         composable(
             route = Rotas.LOJAS_ESCALA,
             arguments = listOf(
@@ -283,7 +286,8 @@ fun NavGraph(
             )
         ) { backStackEntry ->
 
-            val empresaId = backStackEntry.arguments?.getInt("empresaId") ?: 0
+            val empresaId =
+                backStackEntry.arguments?.getInt("empresaId") ?: 0
 
             TelaLojaEscala(
                 empresaId = empresaId,
@@ -291,11 +295,14 @@ fun NavGraph(
                     navController.popBackStack()
                 },
                 aoSelecionarLoja = { lojaId ->
-                    navController.navigate(Rotas.setoresParaEscala(lojaId))
+                    navController.navigate(
+                        Rotas.setoresParaEscala(lojaId)
+                    )
                 }
             )
         }
 
+        // SELEÇÃO DE SETOR PARA NOVA ESCALA
         composable(
             route = Rotas.SETORES_ESCALA,
             arguments = listOf(
@@ -305,7 +312,8 @@ fun NavGraph(
             )
         ) { backStackEntry ->
 
-            val lojaId = backStackEntry.arguments?.getInt("lojaId") ?: 0
+            val lojaId =
+                backStackEntry.arguments?.getInt("lojaId") ?: 0
 
             TelaSetorEscala(
                 lojaId = lojaId,
@@ -313,7 +321,35 @@ fun NavGraph(
                     navController.popBackStack()
                 },
                 aoSelecionarSetor = { setorId ->
-                    // Próxima etapa: configurar a escala para este setor.
+                    navController.navigate(
+                        Rotas.configuracaoEscala(setorId)
+                    )
+                }
+            )
+        }
+
+        // CONFIGURAÇÃO DA NOVA ESCALA
+        composable(
+            route = Rotas.CONFIGURACAO_ESCALA,
+            arguments = listOf(
+                navArgument("setorId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+
+            val setorId =
+                backStackEntry.arguments?.getInt("setorId") ?: 0
+
+            TelaConfiguracaoEscala(
+                setorId = setorId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoContinuar = { escalaId ->
+                    navController.navigate(
+                        "previa_escala/$escalaId"
+                    )
                 }
             )
         }
