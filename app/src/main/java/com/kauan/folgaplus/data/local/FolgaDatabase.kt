@@ -14,6 +14,10 @@ import com.kauan.folgaplus.data.local.entity.Escala
 import com.kauan.folgaplus.data.local.entity.EscalaFuncionario
 import com.kauan.folgaplus.data.local.entity.EscalaDia
 import com.kauan.folgaplus.data.local.entity.EscalaVersao
+import com.kauan.folgaplus.data.local.dao.EscalaDao
+import com.kauan.folgaplus.data.local.dao.EscalaFuncionarioDao
+import com.kauan.folgaplus.data.local.dao.EscalaDiaDao
+import com.kauan.folgaplus.data.local.dao.EscalaVersaoDao
 
 @Database(
     entities = [
@@ -38,4 +42,12 @@ abstract class FolgaDatabase : RoomDatabase() {
     abstract fun setorDao(): SetorDao
 
     abstract fun funcionarioDao(): FuncionarioDao
+
+    abstract fun escalaDao(): EscalaDao
+
+    abstract fun escalaFuncionarioDao(): EscalaFuncionarioDao
+
+    abstract fun escalaDiaDao(): EscalaDiaDao
+
+    abstract fun escalaVersaoDao(): EscalaVersaoDao
 }
