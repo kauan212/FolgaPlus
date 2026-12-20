@@ -25,6 +25,7 @@ import com.kauan.folgaplus.ui.screens.TelaGruposEscala
 import com.kauan.folgaplus.ui.screens.TelaEscalas
 import com.kauan.folgaplus.ui.screens.TelaEmpresaEscala
 import com.kauan.folgaplus.ui.screens.TelaLojaEscala
+import com.kauan.folgaplus.ui.screens.TelaSetorEscala
 
 @Composable
 fun NavGraph(
@@ -290,7 +291,29 @@ fun NavGraph(
                     navController.popBackStack()
                 },
                 aoSelecionarLoja = { lojaId ->
-                    // Próxima etapa: abrir a seleção de setores.
+                    navController.navigate(Rotas.setoresParaEscala(lojaId))
+                }
+            )
+        }
+
+        composable(
+            route = Rotas.SETORES_ESCALA,
+            arguments = listOf(
+                navArgument("lojaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+
+            val lojaId = backStackEntry.arguments?.getInt("lojaId") ?: 0
+
+            TelaSetorEscala(
+                lojaId = lojaId,
+                aoVoltar = {
+                    navController.popBackStack()
+                },
+                aoSelecionarSetor = { setorId ->
+                    // Próxima etapa: configurar a escala para este setor.
                 }
             )
         }

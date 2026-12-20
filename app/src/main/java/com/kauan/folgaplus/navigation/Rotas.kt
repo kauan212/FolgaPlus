@@ -8,6 +8,11 @@ object Rotas {
 
     const val EMPRESAS_ESCALA = "empresas_escala"
 
+    const val SETORES_ESCALA = "setores_escala/{lojaId}"
+
+    fun setoresParaEscala(lojaId: Int) =
+        "setores_escala/$lojaId"
+
     const val GRUPOS_ESCALA = "grupos_escala/{setorId}"
 
     fun gruposEscala(setorId: Int) = "grupos_escala/$setorId"
