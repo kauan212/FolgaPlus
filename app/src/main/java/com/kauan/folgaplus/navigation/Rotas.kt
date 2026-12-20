@@ -2,6 +2,12 @@ package com.kauan.folgaplus.navigation
 
 object Rotas {
 
+    const val LOJAS_ESCALA = "lojas_escala/{empresaId}"
+
+    fun lojasParaEscala(empresaId: Int) = "lojas_escala/$empresaId"
+
+    const val EMPRESAS_ESCALA = "empresas_escala"
+
     const val GRUPOS_ESCALA = "grupos_escala/{setorId}"
 
     fun gruposEscala(setorId: Int) = "grupos_escala/$setorId"

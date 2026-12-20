@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import com.kauan.folgaplus.FolgaPlusApplication
+import com.kauan.folgaplus.data.local.entity.Funcionario
 import kotlinx.coroutines.launch
 
 private fun formatarHorarioEdicao(
@@ -56,16 +57,21 @@ fun TelaEdicaoFuncionario(
     aoSalvar: () -> Unit
 ) {
     val context = LocalContext.current
-    val application = context.applicationContext as FolgaPlusApplication
+    val application =
+        context.applicationContext as FolgaPlusApplication
     val scope = rememberCoroutineScope()
 
     var funcionarioOriginal by remember {
-        mutableStateOf<com.kauan.folgaplus.data.local.entity.Funcionario?>(null)
+        mutableStateOf<Funcionario?>(null)
     }
 
     var nome by remember { mutableStateOf("") }
     var cargo by remember { mutableStateOf("") }
-    var grupoEscala by remember { mutableStateOf<Int?>(null) }
+
+    var grupoEscala by remember {
+        mutableStateOf<Int?>(null)
+    }
+
     var folgaFixa by remember { mutableStateOf("") }
     var preferenciaFolgaExtra by remember { mutableStateOf("") }
 
@@ -86,6 +92,7 @@ fun TelaEdicaoFuncionario(
     var horarioEntrada by remember {
         mutableStateOf(TextFieldValue(""))
     }
+
     var horarioSaida by remember {
         mutableStateOf(TextFieldValue(""))
     }
@@ -282,7 +289,7 @@ fun TelaEdicaoFuncionario(
                     fontWeight = FontWeight.Bold
                 )
 
-// Grupo de escala
+                // GRUPO DE ESCALA
                 ExposedDropdownMenuBox(
                     expanded = menuGrupoAberto,
                     onExpandedChange = {
@@ -290,7 +297,9 @@ fun TelaEdicaoFuncionario(
                     }
                 ) {
                     OutlinedTextField(
-                        value = grupoEscala?.let { "Grupo $it" } ?: "",
+                        value = grupoEscala?.let {
+                            "Grupo $it"
+                        } ?: "",
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Grupo de escala") },
@@ -313,6 +322,14 @@ fun TelaEdicaoFuncionario(
                         }
                     ) {
                         DropdownMenuItem(
+                            text = { Text("Não definido") },
+                            onClick = {
+                                grupoEscala = null
+                                menuGrupoAberto = false
+                            }
+                        )
+
+                        DropdownMenuItem(
                             text = { Text("Grupo 1") },
                             onClick = {
                                 grupoEscala = 1
@@ -330,7 +347,7 @@ fun TelaEdicaoFuncionario(
                     }
                 }
 
-// Folga fixa
+                // FOLGA FIXA
                 ExposedDropdownMenuBox(
                     expanded = menuFolgaFixaAberto,
                     onExpandedChange = {
@@ -360,6 +377,14 @@ fun TelaEdicaoFuncionario(
                             menuFolgaFixaAberto = false
                         }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("Não definido") },
+                            onClick = {
+                                folgaFixa = ""
+                                menuFolgaFixaAberto = false
+                            }
+                        )
+
                         diasSemana.forEach { dia ->
                             DropdownMenuItem(
                                 text = { Text(dia) },
@@ -372,7 +397,7 @@ fun TelaEdicaoFuncionario(
                     }
                 }
 
-// Preferência de folga extra
+                // PREFERÊNCIA DE FOLGA EXTRA
                 ExposedDropdownMenuBox(
                     expanded = menuFolgaExtraAberto,
                     onExpandedChange = {
@@ -402,6 +427,14 @@ fun TelaEdicaoFuncionario(
                             menuFolgaExtraAberto = false
                         }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("Não definido") },
+                            onClick = {
+                                preferenciaFolgaExtra = ""
+                                menuFolgaExtraAberto = false
+                            }
+                        )
+
                         diasSemana.forEach { dia ->
                             DropdownMenuItem(
                                 text = { Text(dia) },
