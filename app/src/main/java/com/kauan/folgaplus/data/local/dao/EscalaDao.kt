@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface EscalaDao {
 
+    @Query("DELETE FROM escalas WHERE id = :escalaId")
+    suspend fun excluirPorId(escalaId: Int)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun inserir(escala: Escala): Long
 

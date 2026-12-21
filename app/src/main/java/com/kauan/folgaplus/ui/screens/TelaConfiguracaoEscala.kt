@@ -29,6 +29,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.foundation.layout.statusBarsPadding
+import com.kauan.folgaplus.data.util.PreparacaoEscala
+import com.kauan.folgaplus.data.util.ResultadoPreparacaoEscala
+import kotlinx.coroutines.flow.first
 
 private val AzulConfiguracao = Color(0xFF3478F6)
 private val VerdeConfiguracao = Color(0xFF20B486)
@@ -44,7 +47,8 @@ private enum class TipoPeriodo {
 fun TelaConfiguracaoEscala(
     setorId: Int,
     aoVoltar: () -> Unit,
-    aoContinuar: (Int) -> Unit
+    aoContinuar: (Int) -> Unit,
+    aoPrepararResultado: (ResultadoPreparacaoEscala) -> Unit = {}
 ) {
     val context = LocalContext.current
     val container =
@@ -75,6 +79,18 @@ fun TelaConfiguracaoEscala(
     var carregando by remember { mutableStateOf(true) }
     var salvando by remember { mutableStateOf(false) }
     var erro by remember { mutableStateOf<String?>(null) }
+
+    var resultadoPendente by remember {
+        mutableStateOf<ResultadoPreparacaoEscala?>(null)
+    }
+
+    var mostrarDialogoReequilibrio by remember {
+        mutableStateOf(false)
+    }
+
+    var mostrarDialogoDistribuicao by remember {
+        mutableStateOf(false)
+    }
 
     var mostrarDataInicial by remember { mutableStateOf(false) }
     var mostrarDataFinal by remember { mutableStateOf(false) }
@@ -161,6 +177,25 @@ fun TelaConfiguracaoEscala(
             .toEpochMilli()
     }
 
+    suspend fun salvarEscala(resultado: ResultadoPreparacaoEscala) {
+        val escala = Escala(
+            empresaId = empresaId,
+            lojaId = lojaId,
+            setorId = setorId,
+            nome = nomeEscala.trim(),
+            modelo = "VIZA_5X2",
+            tipoPeriodo = tipoPeriodo.name,
+            dataInicio = converterParaMillis(dataInicial),
+            dataFim = converterParaMillis(dataFinal),
+            status = "RASCUNHO"
+        )
+
+        val novoId = container.escalaRepository.inserir(escala)
+
+        aoPrepararResultado(resultado)
+        aoContinuar(novoId.toInt())
+    }
+
     fun continuar() {
         if (nomeEscala.isBlank()) {
             erro = "Informe um nome para a escala."
@@ -182,24 +217,35 @@ fun TelaConfiguracaoEscala(
 
         escopo.launch {
             try {
-                val escala = Escala(
-                    empresaId = empresaId,
-                    lojaId = lojaId,
-                    setorId = setorId,
-                    nome = nomeEscala.trim(),
-                    modelo = "VIZA_5X2",
-                    tipoPeriodo = tipoPeriodo.name,
-                    dataInicio = converterParaMillis(dataInicial),
-                    dataFim = converterParaMillis(dataFinal),
-                    status = "RASCUNHO"
-                )
+                val funcionarios = container.funcionarioRepository
+                    .listarAtivosPorSetor(setorId)
+                    .first()
 
-                val novoId = container.escalaRepository.inserir(escala)
+                val resultado = PreparacaoEscala.preparar(funcionarios)
 
-                aoContinuar(novoId.toInt())
+                if (resultado.erros.isNotEmpty()) {
+                    erro = resultado.erros.joinToString("\n")
+                    return@launch
+                }
+
+                resultadoPendente = resultado
+
+                when {
+                    resultado.precisaAutorizarReequilibrio -> {
+                        mostrarDialogoReequilibrio = true
+                    }
+
+                    resultado.avisos.isNotEmpty() -> {
+                        mostrarDialogoDistribuicao = true
+                    }
+
+                    else -> {
+                        salvarEscala(resultado)
+                    }
+                }
 
             } catch (e: Exception) {
-                erro = "Não foi possível criar a escala: ${e.message}"
+                erro = "Não foi possível preparar a escala: ${e.message}"
             } finally {
                 salvando = false
             }
@@ -651,6 +697,165 @@ fun TelaConfiguracaoEscala(
                 }
             }
         }
+    }
+
+    // CONFIRMAÇÃO DO REEQUILÍBRIO
+
+    if (mostrarDialogoReequilibrio) {
+
+        val resultado = resultadoPendente
+
+        AlertDialog(
+            onDismissRequest = {
+                // Recusar significa manter a distribuição original.
+                mostrarDialogoReequilibrio = false
+            },
+            shape = RoundedCornerShape(20.dp),
+            title = {
+                Text(
+                    "Deseja reequilibrar os grupos?",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column {
+                    if (resultado?.avisos?.any {
+                            it.contains("distribuídos automaticamente")
+                        } == true
+                    ) {
+                        Text(
+                            "Funcionários sem grupos definidos foram distribuídos automaticamente."
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+                    }
+
+                    Text(
+                        "Foi identificado um desequilíbrio entre os grupos, " +
+                                "considerando cada turno separadamente."
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        "Se autorizar, o sistema realizará os ajustes temporários " +
+                                "necessários para equilibrar os grupos."
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Text(
+                        "Se recusar, a escala será criada mantendo os grupos " +
+                                "existentes, sem transferir funcionários entre eles."
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val original = resultadoPendente
+
+                        mostrarDialogoReequilibrio = false
+                        resultadoPendente = null
+
+                        if (original != null) {
+                            val ajustado = PreparacaoEscala.aplicarReequilibrio(
+                                original,
+                                autorizado = true
+                            )
+
+                            escopo.launch {
+                                salvando = true
+                                try {
+                                    salvarEscala(ajustado)
+                                } catch (e: Exception) {
+                                    erro = "Não foi possível criar a escala: ${e.message}"
+                                } finally {
+                                    salvando = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Autorizar")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        val original = resultadoPendente
+
+                        mostrarDialogoReequilibrio = false
+                        resultadoPendente = null
+
+                        if (original != null) {
+                            // Não aplica reequilíbrio.
+                            // Mantém os grupos existentes e cria a escala.
+                            escopo.launch {
+                                salvando = true
+                                try {
+                                    salvarEscala(original)
+                                } catch (e: Exception) {
+                                    erro = "Não foi possível criar a escala: ${e.message}"
+                                } finally {
+                                    salvando = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Recusar")
+                }
+            }
+        )
+    }
+
+// AVISO DE DISTRIBUIÇÃO AUTOMÁTICA
+
+    if (mostrarDialogoDistribuicao) {
+
+        AlertDialog(
+            onDismissRequest = {
+                mostrarDialogoDistribuicao = false
+            },
+            shape = RoundedCornerShape(20.dp),
+            title = {
+                Text(
+                    "Distribuição automática",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    "Funcionários sem grupos definidos foram distribuídos automaticamente."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val resultado = resultadoPendente
+
+                        mostrarDialogoDistribuicao = false
+                        resultadoPendente = null
+
+                        if (resultado != null) {
+                            escopo.launch {
+                                salvando = true
+                                try {
+                                    salvarEscala(resultado)
+                                } catch (e: Exception) {
+                                    erro = "Não foi possível criar a escala: ${e.message}"
+                                } finally {
+                                    salvando = false
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    Text("Continuar")
+                }
+            }
+        )
     }
 
     // SELEÇÃO DO MÊS E ANO

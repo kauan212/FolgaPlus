@@ -27,4 +27,9 @@ class EscalaRepository(
     suspend fun atualizar(escala: Escala) {
         escalaDao.atualizar(escala)
     }
+
+    suspend fun excluirPorId(escalaId: Int) {
+        escalaDao.excluirPorId(escalaId)
+    }
+
 }

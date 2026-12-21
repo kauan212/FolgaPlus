@@ -27,6 +27,12 @@ import com.kauan.folgaplus.ui.screens.TelaEmpresaEscala
 import com.kauan.folgaplus.ui.screens.TelaLojaEscala
 import com.kauan.folgaplus.ui.screens.TelaSetorEscala
 import com.kauan.folgaplus.ui.screens.TelaConfiguracaoEscala
+import com.kauan.folgaplus.ui.screens.TelaPreviaEscala
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import com.kauan.folgaplus.data.util.ResultadoPreparacaoEscala
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 @Composable
 fun NavGraph(
@@ -36,6 +42,10 @@ fun NavGraph(
     aoEntrar: () -> Unit,
     aoSalvarConfiguracao: (String, String, String, String) -> Unit
 ) {
+
+    var resultadoPreparacao by remember {
+        mutableStateOf<ResultadoPreparacaoEscala?>(null)
+    }
 
     NavHost(
         navController = navController,
@@ -258,6 +268,10 @@ fun NavGraph(
             TelaEscalas(
                 aoCriarEscala = {
                     navController.navigate(Rotas.EMPRESAS_ESCALA)
+                },
+                aoAbrirEscala = { escalaId ->
+                    resultadoPreparacao = null
+                    navController.navigate("previa_escala/$escalaId")
                 }
             )
         }
@@ -321,6 +335,8 @@ fun NavGraph(
                     navController.popBackStack()
                 },
                 aoSelecionarSetor = { setorId ->
+                    resultadoPreparacao = null
+
                     navController.navigate(
                         Rotas.configuracaoEscala(setorId)
                     )
@@ -343,14 +359,40 @@ fun NavGraph(
 
             TelaConfiguracaoEscala(
                 setorId = setorId,
+
                 aoVoltar = {
                     navController.popBackStack()
                 },
+
+                aoPrepararResultado = { resultado ->
+                    resultadoPreparacao = resultado
+                },
+
                 aoContinuar = { escalaId ->
                     navController.navigate(
                         "previa_escala/$escalaId"
                     )
                 }
+            )
+        }
+
+        // PRÉVIA DA ESCALA
+        composable(
+            route = "previa_escala/{escalaId}",
+            arguments = listOf(
+                navArgument("escalaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+
+            val escalaId =
+                backStackEntry.arguments?.getInt("escalaId") ?: 0
+
+            TelaPreviaEscala(
+                escalaId = escalaId,
+                resultadoPreparacao = resultadoPreparacao,
+                aoVoltar = { navController.popBackStack() }
             )
         }
     }

@@ -50,10 +50,15 @@ fun TelaInicio(
         container.funcionarioRepository.listarTodos()
     }
 
+    val escalasFlow = remember {
+        container.escalaRepository.listarTodas()
+    }
+
     val empresas by empresasFlow.collectAsState(initial = emptyList())
     val lojas by lojasFlow.collectAsState(initial = emptyList())
     val setores by setoresFlow.collectAsState(initial = emptyList())
     val funcionarios by funcionariosFlow.collectAsState(initial = emptyList())
+    val escalas by escalasFlow.collectAsState(initial = emptyList())
 
     val totalEmpresas = empresas.count { it.ativa }
     val totalLojas = lojas.count { it.ativa }
@@ -293,64 +298,131 @@ fun TelaInicio(
                 }
             }
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 24.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            ) {
+            if (escalas.isEmpty()) {
 
-                Column(
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(bottom = 24.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 ) {
 
-                    Icon(
-                        imageVector = Icons.Default.CalendarMonth,
-                        contentDescription = null,
-                        tint = CinzaFolga,
-                        modifier = Modifier.size(42.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "Nenhuma escala criada",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Suas escalas aparecerão aqui.",
-                        fontSize = 14.sp,
-                        color = CinzaFolga
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Button(
-                        onClick = aoAbrirEscalas,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AzulFolga
-                        ),
-                        shape = RoundedCornerShape(12.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+
                         Icon(
-                            Icons.Default.Add,
-                            contentDescription = null
+                            imageVector = Icons.Default.CalendarMonth,
+                            contentDescription = null,
+                            tint = CinzaFolga,
+                            modifier = Modifier.size(42.dp)
                         )
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        Text("Criar primeira escala")
+                        Text(
+                            text = "Nenhuma escala criada",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = "Suas escalas aparecerão aqui.",
+                            fontSize = 14.sp,
+                            color = CinzaFolga
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Button(
+                            onClick = aoAbrirEscalas,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AzulFolga
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = null
+                            )
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            Text("Criar primeira escala")
+                        }
+                    }
+                }
+
+            } else {
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(bottom = 24.dp)
+                ) {
+
+                    escalas.take(3).forEach { escala ->
+
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { aoAbrirEscalas },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            )
+                        ) {
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+
+                                Icon(
+                                    imageVector = Icons.Default.CalendarMonth,
+                                    contentDescription = null,
+                                    tint = AzulFolga,
+                                    modifier = Modifier.size(32.dp)
+                                )
+
+                                Spacer(modifier = Modifier.width(14.dp))
+
+                                Column(
+                                    modifier = Modifier.weight(1f)
+                                ) {
+
+                                    Text(
+                                        text = escala.nome,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+
+                                    Text(
+                                        text = escala.modelo,
+                                        fontSize = 13.sp,
+                                        color = CinzaFolga
+                                    )
+                                }
+
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = null,
+                                    tint = CinzaFolga
+                                )
+                            }
+                        }
                     }
                 }
             }
