@@ -392,9 +392,31 @@ fun NavGraph(
             TelaPreviaEscala(
                 escalaId = escalaId,
                 resultadoPreparacao = resultadoPreparacao,
-                aoVoltar = { navController.popBackStack() }
+                aoVoltar = { navController.popBackStack() },
+                aoGerarEscala = {
+                    navController.navigate("gerar_escala/$escalaId")
+                }
             )
         }
+
+        // VISUALIZAÇÃO DA ESCALA GERADA
+        composable(
+            route = "gerar_escala/{escalaId}",
+            arguments = listOf(
+                navArgument("escalaId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+
+            val escalaId =
+                backStackEntry.arguments?.getInt("escalaId") ?: 0
+
+            TelaEmConstrucao(
+                titulo = "Visualização da escala - $escalaId"
+            )
+        }
+
     }
 }
 

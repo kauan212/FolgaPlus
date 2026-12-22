@@ -29,7 +29,8 @@ private val VerdeGrupo2 = Color(0xFF2E7D32)
 fun TelaPreviaEscala(
     escalaId: Int,
     resultadoPreparacao: ResultadoPreparacaoEscala?,
-    aoVoltar: () -> Unit
+    aoVoltar: () -> Unit,
+    aoGerarEscala: () -> Unit
 ) {
     val context = LocalContext.current
     val container =
@@ -162,7 +163,29 @@ fun TelaPreviaEscala(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             )
+        },
+
+        bottomBar = {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 8.dp
+            ) {
+                Button(
+                    onClick = aoGerarEscala,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text(
+                        "Gerar Escala",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
+
     ) { padding ->
 
         LazyColumn(
