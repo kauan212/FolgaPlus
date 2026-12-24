@@ -27,6 +27,19 @@ object GeradorEscala {
         DayOfWeek.SUNDAY to "Domingo"
     )
 
+    private val paresFolga = mapOf(
+        DayOfWeek.MONDAY to DayOfWeek.WEDNESDAY,
+        DayOfWeek.WEDNESDAY to DayOfWeek.MONDAY,
+        DayOfWeek.TUESDAY to DayOfWeek.THURSDAY,
+        DayOfWeek.THURSDAY to DayOfWeek.TUESDAY
+    )
+
+    private data class PlanoFuncionario(
+        val funcionario: EscalaFuncionario,
+        val domingosFolga: Set<LocalDate>,
+        val folgas: MutableMap<LocalDate, String> = mutableMapOf()
+    )
+
     fun gerar(
         funcionarios: List<EscalaFuncionario>,
         dataInicio: Long,
@@ -46,150 +59,328 @@ object GeradorEscala {
 
         if (fim.isBefore(inicio)) return emptyList()
 
-        val resultado = mutableListOf<DiaGerado>()
+        val ativos = funcionarios.filter { it.ativoNaEscala }
 
+        if (ativos.isEmpty()) return emptyList()
+
+        // Identifica os domingos do período.
         val domingos = mutableListOf<LocalDate>()
+
         var data = inicio
 
         while (!data.isAfter(fim)) {
             if (data.dayOfWeek == DayOfWeek.SUNDAY) {
                 domingos.add(data)
             }
+
             data = data.plusDays(1)
         }
 
-        val domingosPorGrupo = funcionarios
-            .filter { it.ativoNaEscala }
-            .groupBy { "${it.turno}_${it.grupoEscala}" }
+        // Distribuição dos domingos entre os grupos.
+        val planos = ativos.map { funcionario ->
 
-        val folgasDomingo = mutableMapOf<Int, Set<LocalDate>>()
+            val domingosFolga = domingos.filterIndexed { indice, _ ->
 
-        domingosPorGrupo.values.forEach { integrantes ->
+                val folgaOriginal = when (funcionario.grupoEscala) {
+                    1 -> indice % 2 != 0
+                    2 -> indice % 2 == 0
+                    else -> false
+                }
 
-            val ordenados = integrantes.sortedBy { it.nome }
+                if (inverterDomingos) {
+                    !folgaOriginal
+                } else {
+                    folgaOriginal
+                }
 
-            ordenados.forEachIndexed { indice, funcionario ->
+            }.toSet()
 
-                val datasFolga = domingos.filterIndexed { semana, _ ->
-                    (indice + semana) % 2 == 0
-                }.toSet()
+            PlanoFuncionario(
+                funcionario = funcionario,
+                domingosFolga = domingosFolga
+            )
+        }
 
-                folgasDomingo[funcionario.id] = datasFolga
+        fun converterDia(nome: String?): DayOfWeek? {
+            return diasSemana.entries
+                .firstOrNull { it.value.equals(nome, ignoreCase = true) }
+                ?.key
+        }
+
+        // Dias-base de cada grupo.
+        fun diasBase(funcionario: EscalaFuncionario): List<DayOfWeek> {
+            return when (funcionario.grupoEscala) {
+                1 -> listOf(
+                    DayOfWeek.MONDAY,
+                    DayOfWeek.WEDNESDAY
+                )
+
+                2 -> listOf(
+                    DayOfWeek.TUESDAY,
+                    DayOfWeek.THURSDAY
+                )
+
+                else -> emptyList()
             }
         }
 
-        funcionarios
-            .filter { it.ativoNaEscala }
-            .forEach { funcionario ->
+        fun quantidadeFolgasNaSemana(
+            plano: PlanoFuncionario,
+            inicioSemana: LocalDate,
+            fimSemana: LocalDate
+        ): Int {
+            return plano.folgas.keys.count {
+                !it.isBefore(inicioSemana) &&
+                        !it.isAfter(fimSemana)
+            }
+        }
 
-                var dia = inicio
+        fun adicionarFolga(
+            plano: PlanoFuncionario,
+            dataFolga: LocalDate,
+            tipo: String
+        ) {
+            if (dataFolga.dayOfWeek == DayOfWeek.SUNDAY) return
 
-                while (!dia.isAfter(fim)) {
+            if (!plano.folgas.containsKey(dataFolga)) {
+                plano.folgas[dataFolga] = tipo
+            }
+        }
 
-                    val nomeDia = diasSemana[dia.dayOfWeek]!!
+        // Conta quantos funcionários já folgam em cada dia.
+        val quantidadePorDia = mutableMapOf<DayOfWeek, Int>()
 
-                    val domingoFolgaOriginal =
-                        folgasDomingo[funcionario.id]
-                            ?.contains(dia) == true
+        DayOfWeek.values().forEach {
+            quantidadePorDia[it] = 0
+        }
 
-                    val domingoFolga = if (inverterDomingos) {
-                        !domingoFolgaOriginal
-                    } else {
-                        domingoFolgaOriginal
-                    }
+        // Planejamento semanal.
+        var inicioSemana = inicio.with(DayOfWeek.MONDAY)
 
-                    val grupo = funcionario.grupoEscala
+        while (!inicioSemana.isAfter(fim)) {
 
-                    val folgasBase = when (grupo) {
-                        1 -> setOf(
-                            "Segunda-feira",
-                            "Quarta-feira"
-                        )
+            val fimSemana = inicioSemana.plusDays(6)
 
-                        2 -> setOf(
-                            "Terça-feira",
-                            "Quinta-feira"
-                        )
+            // Identifica a folga de domingo daquela semana.
+            planos.forEach { plano ->
 
-                        else -> emptySet()
-                    }
+                val domingoDaSemana = inicioSemana.plusDays(6)
 
-                    val folgasDoGrupo = if (domingoFolga) {
-                        val diasAlternados = when (grupo) {
-                            1 -> listOf(
-                                "Segunda-feira",
-                                "Quarta-feira"
-                            )
+                val domingoFolga =
+                    plano.domingosFolga.contains(domingoDaSemana)
 
-                            2 -> listOf(
-                                "Terça-feira",
-                                "Quinta-feira"
-                            )
+                val quantidadeNecessaria =
+                    if (domingoFolga) 1 else 2
 
-                            else -> emptyList()
-                        }
+                val funcionario = plano.funcionario
 
-                        val indice = funcionarios
-                            .filter {
-                                it.ativoNaEscala &&
-                                        it.turno == funcionario.turno &&
-                                        it.grupoEscala == grupo
-                            }
-                            .sortedBy { it.nome }
-                            .indexOfFirst { it.id == funcionario.id }
+                val diaFixo = converterDia(funcionario.folgaFixa)
 
-                        if (indice % 2 == 0) {
-                            setOf(diasAlternados.first())
-                        } else {
-                            setOf(diasAlternados.last())
-                        }
+                val preferencia =
+                    converterDia(funcionario.preferenciaFolgaExtra)
 
-                    } else {
-                        folgasBase
-                    }
+                // PRIORIDADE 1: folga fixa cadastrada.
+                if (
+                    diaFixo != null &&
+                    diaFixo != DayOfWeek.SUNDAY
+                ) {
 
-                    val folgaFixa =
-                        funcionario.folgaFixa == nomeDia
-
-                    val preferencia =
-                        funcionario.preferenciaFolgaExtra == nomeDia
-
-                    val folgaPreferencial =
-                        preferencia &&
-                                nomeDia !in folgasBase
-
-                    val folga =
-                        folgaFixa ||
-                                folgaPreferencial ||
-                                nomeDia in folgasDoGrupo ||
-                                (dia.dayOfWeek == DayOfWeek.SUNDAY && domingoFolga)
-
-                    resultado.add(
-                        DiaGerado(
-                            escalaFuncionarioId = funcionario.id,
-                            data = dia.atStartOfDay(zona)
-                                .toInstant()
-                                .toEpochMilli(),
-                            situacao = if (folga) "FOLGA" else "TRABALHO",
-                            tipoFolga = if (folga) {
-                                when {
-                                    folgaFixa -> "FIXA"
-                                    folgaPreferencial -> "EXTRA"
-                                    dia.dayOfWeek == DayOfWeek.SUNDAY -> "DOMINGO"
-                                    else -> "BASE"
-                                }
-                            } else null,
-                            horarioEntrada = if (folga) null
-                            else funcionario.horarioEntrada,
-                            horarioSaida = if (folga) null
-                            else funcionario.horarioSaida
-                        )
+                    val dataFixa = inicioSemana.plusDays(
+                        (diaFixo.value - 1).toLong()
                     )
 
-                    dia = dia.plusDays(1)
+                    adicionarFolga(
+                        plano,
+                        dataFixa,
+                        "FIXA"
+                    )
+
+                    // Se o domingo é trabalhado,
+                    // precisa de uma segunda folga útil.
+                    if (quantidadeNecessaria == 2) {
+
+                        val diaExtra = paresFolga[diaFixo]
+
+                        if (diaExtra != null) {
+
+                            adicionarFolga(
+                                plano,
+                                inicioSemana.plusDays(
+                                    (diaExtra.value - 1).toLong()
+                                ),
+                                "EXTRA"
+                            )
+
+                        } else {
+
+                            // Para fixas fora dos pares tradicionais,
+                            // respeita a preferência cadastrada.
+                            if (
+                                preferencia != null &&
+                                preferencia != DayOfWeek.SUNDAY &&
+                                preferencia != diaFixo
+                            ) {
+
+                                adicionarFolga(
+                                    plano,
+                                    inicioSemana.plusDays(
+                                        (preferencia.value - 1).toLong()
+                                    ),
+                                    "EXTRA"
+                                )
+
+                            } else {
+
+                                val candidatos = diasBase(funcionario)
+                                    .filter { it != diaFixo }
+
+                                val melhorDia = candidatos.minByOrNull {
+                                    quantidadePorDia[it] ?: 0
+                                }
+
+                                if (melhorDia != null) {
+                                    adicionarFolga(
+                                        plano,
+                                        inicioSemana.plusDays(
+                                            (melhorDia.value - 1).toLong()
+                                        ),
+                                        "BASE"
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
+
+                // PRIORIDADE 2: funcionários sem folga fixa.
+                else {
+
+                    if (quantidadeNecessaria > 0) {
+
+                        val diasEscolhidos = mutableSetOf<DayOfWeek>()
+
+                        // A preferência cadastrada tem prioridade.
+                        if (
+                            preferencia != null &&
+                            preferencia != DayOfWeek.SUNDAY
+                        ) {
+                            diasEscolhidos.add(preferencia)
+                        }
+
+                        // Completa com os dias-base do grupo.
+                        val candidatos = diasBase(funcionario)
+                            .filter { it !in diasEscolhidos }
+                            .sortedWith(
+                                compareBy<DayOfWeek> {
+                                    quantidadePorDia[it] ?: 0
+                                }.thenBy {
+                                    it.value
+                                }
+                            )
+
+                        for (diaBase in candidatos) {
+
+                            if (
+                                diasEscolhidos.size >= quantidadeNecessaria
+                            ) {
+                                break
+                            }
+
+                            diasEscolhidos.add(diaBase)
+                        }
+
+                        // Adiciona somente a quantidade necessária.
+                        diasEscolhidos
+                            .take(quantidadeNecessaria)
+                            .forEach { diaEscolhido ->
+
+                                val dataFolga = inicioSemana.plusDays(
+                                    (diaEscolhido.value - 1).toLong()
+                                )
+
+                                adicionarFolga(
+                                    plano,
+                                    dataFolga,
+                                    if (diaEscolhido == preferencia) {
+                                        "EXTRA"
+                                    } else {
+                                        "BASE"
+                                    }
+                                )
+                            }
+                    }
+                }
+
+                // Atualiza a distribuição geral.
+                plano.folgas.keys
+                    .filter {
+                        !it.isBefore(inicioSemana) &&
+                                !it.isAfter(fimSemana)
+                    }
+                    .forEach { dataFolga ->
+
+                        quantidadePorDia[dataFolga.dayOfWeek] =
+                            (quantidadePorDia[dataFolga.dayOfWeek] ?: 0) + 1
+                    }
             }
 
-        return resultado.sortedBy { it.data }
+            inicioSemana = inicioSemana.plusWeeks(1)
+        }
+
+        // Geração dos registros finais.
+        val resultado = mutableListOf<DiaGerado>()
+
+        planos.forEach { plano ->
+
+            var dia = inicio
+
+            while (!dia.isAfter(fim)) {
+
+                val domingoFolga =
+                    dia.dayOfWeek == DayOfWeek.SUNDAY &&
+                            plano.domingosFolga.contains(dia)
+
+                val tipoFolga = plano.folgas[dia]
+
+                val folga = domingoFolga || tipoFolga != null
+
+                resultado.add(
+                    DiaGerado(
+                        escalaFuncionarioId = plano.funcionario.id,
+
+                        data = dia.atStartOfDay(zona)
+                            .toInstant()
+                            .toEpochMilli(),
+
+                        situacao = if (folga) {
+                            "FOLGA"
+                        } else {
+                            "TRABALHO"
+                        },
+
+                        tipoFolga = when {
+                            domingoFolga -> "DOMINGO"
+                            else -> tipoFolga
+                        },
+
+                        horarioEntrada = if (folga) {
+                            null
+                        } else {
+                            plano.funcionario.horarioEntrada
+                        },
+
+                        horarioSaida = if (folga) {
+                            null
+                        } else {
+                            plano.funcionario.horarioSaida
+                        }
+                    )
+                )
+
+                dia = dia.plusDays(1)
+            }
+        }
+
+        return resultado.sortedBy { item -> item.data }
     }
 }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.kauan.folgaplus.data.util.ResultadoPreparacaoEscala
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.kauan.folgaplus.ui.screens.TelaGeracaoEscala
 
 @Composable
 fun NavGraph(
@@ -412,8 +413,11 @@ fun NavGraph(
             val escalaId =
                 backStackEntry.arguments?.getInt("escalaId") ?: 0
 
-            TelaEmConstrucao(
-                titulo = "Visualização da escala - $escalaId"
+            TelaGeracaoEscala(
+                escalaId = escalaId,
+                aoVoltar = {
+                    navController.popBackStack()
+                }
             )
         }
 
