@@ -374,28 +374,34 @@ fun NavGraph(
         // Requer o parâmetro inverterDomingosInicial
         // em TelaGeracaoEscala.
         composable(
-            route = "gerar_escala/{escalaId}/{inverterDomingos}",
+            route = "gerar_escala/{escalaId}",
             arguments = listOf(
-                navArgument("escalaId") {
-                    type = NavType.IntType
-                },
-                navArgument("inverterDomingos") {
-                    type = NavType.BoolType
-                }
+                navArgument("escalaId") { type = NavType.IntType }
             )
         ) { entrada ->
-            val escalaId =
-                entrada.arguments?.getInt("escalaId") ?: 0
+            val escalaId = entrada.arguments?.getInt("escalaId") ?: 0
 
+            TelaGeracaoEscala(
+                escalaId = escalaId,
+                aoVoltar = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "gerar_escala/{escalaId}/{inverterDomingos}",
+            arguments = listOf(
+                navArgument("escalaId") { type = NavType.IntType },
+                navArgument("inverterDomingos") { type = NavType.BoolType }
+            )
+        ) { entrada ->
+            val escalaId = entrada.arguments?.getInt("escalaId") ?: 0
             val inverterDomingos =
                 entrada.arguments?.getBoolean("inverterDomingos") ?: false
 
             TelaGeracaoEscala(
                 escalaId = escalaId,
                 inverterDomingosInicial = inverterDomingos,
-                aoVoltar = {
-                    navController.popBackStack()
-                }
+                aoVoltar = { navController.popBackStack() }
             )
         }
     }

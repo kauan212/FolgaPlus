@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 @Entity(
     tableName = "escalas",
@@ -55,6 +56,9 @@ data class Escala(
     val dataFim: Long,
 
     val status: String = "RASCUNHO",
+
+    @ColumnInfo(defaultValue = "0")
+    val inverterDomingos: Boolean = false,
 
     val criadaEm: Long = System.currentTimeMillis(),
 

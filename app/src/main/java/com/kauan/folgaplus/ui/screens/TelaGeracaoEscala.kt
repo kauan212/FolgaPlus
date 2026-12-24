@@ -37,7 +37,7 @@ import java.util.Locale
 @Composable
 fun TelaGeracaoEscala(
     escalaId: Int,
-    inverterDomingosInicial: Boolean = false,
+    inverterDomingosInicial: Boolean? = null,
     aoVoltar: () -> Unit
 ) {
     val context = LocalContext.current
@@ -56,7 +56,7 @@ fun TelaGeracaoEscala(
     }
 
     var inverterDomingos by remember(escalaId, inverterDomingosInicial) {
-        mutableStateOf(inverterDomingosInicial)
+        mutableStateOf<Boolean?>(null)
     }
 
     var visualizacaoCalendario by remember {
@@ -96,6 +96,18 @@ fun TelaGeracaoEscala(
             } else {
                 nomeEscala = escala.nome
 
+                val escolha = inverterDomingos
+                    ?: inverterDomingosInicial
+                    ?: escala.inverterDomingos
+
+                if (escala.inverterDomingos != escolha) {
+                    container.escalaRepository.atualizar(
+                        escala.copy(inverterDomingos = escolha)
+                    )
+                }
+
+                inverterDomingos = escolha
+
                 funcionarios = container.escalaFuncionarioRepository
                     .buscarTodosPorEscala(escalaId)
                     .filter { it.ativoNaEscala }
@@ -104,7 +116,7 @@ fun TelaGeracaoEscala(
                     funcionarios = funcionarios,
                     dataInicio = escala.dataInicio,
                     dataFim = escala.dataFim,
-                    inverterDomingos = inverterDomingos
+                    inverterDomingos = escolha
                 )
 
                 if (diasGerados.isNotEmpty()) {
@@ -363,7 +375,7 @@ fun TelaGeracaoEscala(
                                     }
 
                                     Switch(
-                                        checked = inverterDomingos,
+                                        checked = inverterDomingos ?: false,
                                         onCheckedChange = {
                                             inverterDomingos = it
                                         }

@@ -24,6 +24,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val AzulGrupo1 = Color(0xFF1976D2)
 private val VerdeGrupo2 = Color(0xFF2E7D32)
@@ -39,6 +40,8 @@ fun TelaPreviaEscala(
     val context = LocalContext.current
     val container =
         (context.applicationContext as FolgaPlusApplication).container
+
+    val escopo = rememberCoroutineScope()
 
     var funcionarios by remember(escalaId) {
         mutableStateOf<List<EscalaFuncionario>>(emptyList())
@@ -60,6 +63,7 @@ fun TelaPreviaEscala(
                 erro = "Escala não encontrada."
             } else {
                 nomeEscala = escala.nome
+                inverterDomingos = escala.inverterDomingos
 
                 if (resultadoPreparacao != null) {
                     val existentes = container.escalaFuncionarioRepository
@@ -245,7 +249,21 @@ fun TelaPreviaEscala(
                         Spacer(Modifier.width(12.dp))
                         Switch(
                             checked = inverterDomingos,
-                            onCheckedChange = { inverterDomingos = it }
+                            enabled = !carregando && erro == null,
+                            onCheckedChange = { novoValor ->
+                                inverterDomingos = novoValor
+                                escopo.launch {
+                                    try {
+                                        val escala = container.escalaRepository.buscarPorId(escalaId)
+                                            ?: error("Escala não encontrada.")
+                                        container.escalaRepository.atualizar(
+                                            escala.copy(inverterDomingos = novoValor)
+                                        )
+                                    } catch (e: Exception) {
+                                        erro = "Não foi possível salvar a inversão: ${e.message}"
+                                    }
+                                }
+                            }
                         )
                     }
                 }
