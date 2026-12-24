@@ -37,6 +37,7 @@ import java.util.Locale
 @Composable
 fun TelaGeracaoEscala(
     escalaId: Int,
+    inverterDomingosInicial: Boolean = false,
     aoVoltar: () -> Unit
 ) {
     val context = LocalContext.current
@@ -54,8 +55,8 @@ fun TelaGeracaoEscala(
         mutableStateOf<List<DiaGerado>>(emptyList())
     }
 
-    var inverterDomingos by remember {
-        mutableStateOf(false)
+    var inverterDomingos by remember(escalaId, inverterDomingosInicial) {
+        mutableStateOf(inverterDomingosInicial)
     }
 
     var visualizacaoCalendario by remember {
